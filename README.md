@@ -10,13 +10,13 @@ Appli de comptage quotidien des TSO (traitements de substitution aux opiacés) p
 
 - **Méthadone** (5, 10, 20, 40, 60 mg) : flacons du carton ouvert + cartons fermés (70 flacons) + nombre camion. Chaque dosage a la couleur de son étiquette.
 - **Buprénorphine** (0,4, 1, 2, 4, 6, 8 mg) et **Orobupré** (2, 8 mg) : comprimés hors boîte + boîtes fermées (7 cp) + nombre camion. Chaque ligne porte l'étiquette du produit (MÉTHA, BUPRÉ, ORO).
-- Tableau de ce qui reste (à relire avant d'envoyer), envoi sur WhatsApp en dessous, copie du texte. Le message donne la date du comptage et l'heure de la dernière saisie.
+- Tableau de ce qui reste (à relire avant d'envoyer), envoi sur WhatsApp ou sur Signal en dessous, copie du texte. Pour Signal, l'appli ouvre le menu Partager du téléphone : choisir Signal, puis le groupe (sans menu Partager, le texte est copié pour être collé dans Signal). Le message donne la date du comptage et l'heure de la dernière saisie.
 - **Annuler / Rétablir** sans limite (désactivés une fois le comptage envoyé).
 - **Remise à zéro** toujours visible en haut, avec une demande de confirmation. On peut encore faire « Annuler » après.
 - **Nouveau jour** : à l'ouverture un autre jour, l'appli propose un nouveau comptage (ou de reprendre l'ancien).
-- **Vérification avant l'envoi** : si des dosages manquent, sont à moitié saisis ou sont à vérifier (carton ouvert ≥ 70…), l'appli les liste avant d'ouvrir WhatsApp ; chaque point mène au champ concerné. Une dose à moitié saisie n'a pas de ✓ et s'affiche « — ? » dans le tableau.
+- **Vérification avant l'envoi** : si des dosages manquent, sont à moitié saisis ou sont à vérifier (carton ouvert ≥ 70…), l'appli les liste avant d'ouvrir WhatsApp ou Signal ; chaque point mène au champ concerné. Une dose à moitié saisie n'a pas de ✓ et s'affiche « — ? » dans le tableau.
 - **« ⚠ à vérifier »** : si on envoie quand même, les lignes signalées partent marquées « ⚠ à vérifier » dans le message.
-- **Verrouillage après envoi** : après l'ouverture de WhatsApp (ou une copie du texte), l'appli demande « Le message est bien parti ? » ; « Oui, verrouiller » passe le comptage en lecture seule. « Modifier » le déverrouille pour corriger une case.
+- **Verrouillage après envoi** : après l'envoi sur WhatsApp ou Signal (ou une copie du texte), l'appli demande « Le message est bien parti ? » ; « Oui, verrouiller » passe le comptage en lecture seule. « Modifier » le déverrouille pour corriger une case.
 - **Recompter** : si une erreur est découverte, « Recompter » (sur le Résultat ou dans la bannière « Comptage envoyé ») démarre un nouveau comptage vide le même jour, après confirmation. L'en-tête et le message disent « 2e comptage du 24/11/2026 (remplace celui de 07:43) » ; le premier reste « Comptage du … ». Les comptages précédents du jour restent consultables en lecture seule sous le tableau, pour comparer (les chiffres ne sont jamais fusionnés).
 - Bouton **Suivant** collé en bas de l'écran, juste au-dessus du clavier, pendant la saisie (le pavé numérique iPhone n'a pas de touche Entrée). Il passe aussi par les cartons fermés de méthadone : on choisit au doigt, ou au clavier par un chiffre ou les flèches.
 - Sauvegarde automatique et reprise après une coupure.
@@ -52,7 +52,7 @@ Pour en changer un : lien **Réglages camion (communs à toute l'équipe)** en b
 
 ## Données
 
-Les comptages restent dans le téléphone (stockage du navigateur) : ils ne sont envoyés nulle part, sauf le message WhatsApp qu'on envoie soi-même. Une saisie commencée sur un téléphone se termine sur le même téléphone.
+Les comptages restent dans le téléphone (stockage du navigateur) : ils ne sont envoyés nulle part, sauf le message WhatsApp ou Signal qu'on envoie soi-même. Une saisie commencée sur un téléphone se termine sur le même téléphone.
 
 Seuls les réglages camion sont partagés en ligne (Supabase), protégés par le code de l'équipe.
 

@@ -31,7 +31,7 @@
   --accent:var(--blue); --accent-ink:#ffffff;
   --metha:var(--orange); --bupre:var(--blue); --oro:var(--grey);
   --on-metha:#2a1700; --on-bupre:#ffffff; --on-oro:#ffffff;
-  --wa:#15803f; --wa-ink:#ffffff;
+  --wa:#15803f; --wa-ink:#ffffff; --sig:#2c6bed;
   --warn:#b0480c; --warn-bg:#fdefe2; --danger:#c2410c;
   --f-brand:"Permanent Marker", "Marker Felt", "Arial Black", "Helvetica Neue", sans-serif;
   --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -199,6 +199,10 @@ input.num.bad{border-color:var(--warn)}
 .secondary{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;color:var(--navy)}
 a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:var(--wa-ink);text-decoration:none;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
 a.wa svg{width:24px;height:24px}
+button.sig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;background:var(--sig);color:#fff;border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;transition:filter .12s ease-out}
+button.sig svg{width:24px;height:24px}
+.dialog button.sig.ghost{background:var(--surface);color:var(--sig);border:1.5px solid var(--sig);font-size:15px;min-height:44px;padding:11px 14px}
+.dialog button.sig.ghost svg{width:20px;height:20px}
 
 .tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -660,6 +664,7 @@ function resultText(){
   return t.trim();
 }
 const waIcon='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.6 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.5Z"/></svg>';
+const sigIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/></svg>';
 
 function cell(v,suffix){ return v==='' ? '<span class="q">— ?</span>' : n(v)+(suffix||''); }
 function renderResult(){
@@ -683,6 +688,7 @@ function renderResult(){
     </table></div>
     ${prevBlock()}
     <a class="wa" id="wa" href="${waHref()}" target="_blank" rel="noopener">${waIcon}${data.sent?'Renvoyer sur WhatsApp':'Envoyer sur WhatsApp'}</a>
+    <button class="sig" id="sig" type="button">${sigIcon}${data.sent?'Renvoyer sur Signal':'Envoyer sur Signal'}</button>
     <div class="actions">
       <button class="secondary" id="copy">Copier le texte</button>
       ${ALL.some(it=>filled(it.id))?'<button class="secondary" data-recount>Recompter tout</button>':''}
@@ -732,6 +738,37 @@ function doRecount(){
   toast(data.run>1 ? `${ordinal(data.run)} comptage commencé` : 'Nouveau comptage commencé');
 }
 function waHref(){ return 'https://wa.me/?text='+encodeURIComponent(resultText()); }
+/* Signal n'accepte pas de texte pré-rempli par lien : on passe par le bouton Partager du téléphone,
+   qui propose Signal. Sans partage possible, le texte est copié pour être collé dans Signal. */
+function sendSignal(){
+  const txt=resultText().replace(/\*/g,'');
+  if(navigator.share){
+    navigator.share({text:txt})
+      .then(()=>{ if(!data.sent) afterBack(askSent); })
+      .catch(err=>{ if(err && err.name==='AbortError') return; signalCopy(txt); });
+  } else signalCopy(txt);
+}
+function signalCopy(txt){
+  if(!data.sent) copiedUnsent=true; // au retour dans l'appli, on demandera si le message est parti
+  const ok=()=>toast('Texte copié\u202f: ouvrez Signal et collez-le');
+  const fb=()=>{ const sl=$('#slot'); if(!sl){ toast('Copie impossible'); return; } sl.innerHTML=`<textarea class="copyfb" readonly></textarea>`; const ta=$('#slot textarea'); ta.value=txt; ta.focus(); ta.select(); toast('Texte sélectionné\u202f: copiez-le, puis collez-le dans Signal'); };
+  try{ navigator.clipboard.writeText(txt).then(ok,fb); }catch(e){ fb(); }
+}
+function checkBeforeSend(kind){
+  const iss=issues(); if(!iss.length) return false;
+  const anyway = kind==='sig'
+    ? `<button class="sig ghost" id="sig-anyway" type="button">${sigIcon}Envoyer quand même</button>`
+    : `<a class="wa ghost" href="${waHref()}" target="_blank" rel="noopener">${waIcon}Envoyer quand même</a>`;
+  openModal(`<h3 id="modal-title">Vérifier avant d'envoyer</h3>
+        <p>${iss.length} point${iss.length>1?'s':''} à regarder (touchez pour y aller) :</p>
+        <ul class="issues">${iss.map(x=>`<li><button data-fix="${x.id}" data-fixf="${x.f}">${x.txt}</button></li>`).join('')}</ul>
+        <div class="btns">
+          <button class="primary" data-fix="${iss[0].id}" data-fixf="${iss[0].f}" data-autofocus>Compléter d'abord</button>
+          ${anyway}
+          <p class="small">Les lignes à vérifier partent marquées «\u202f⚠ à vérifier\u202f».</p>
+        </div>`);
+  return true;
+}
 
 function itemName(id){ const it=ALL.find(x=>x.id===id); return it ? it.sub+' '+it.label : ''; }
 function resumeBanner(){
@@ -852,6 +889,7 @@ $('#modal-box').addEventListener('click',e=>{
   if(e.target.closest('#recount-yes')) doRecount();
   const fix=e.target.closest('[data-fix]'); if(fix){ closeModal(); afterBack(()=>goField(fix.dataset.fix,fix.dataset.fixf)); return; }
   if(e.target.closest('a.wa')){ setTimeout(()=>{ closeModal(); if(!data.sent) afterBack(askSent); },50); }
+  if(e.target.closest('#sig-anyway')){ closeModal(); sendSignal(); }
 });
 $('#modal-box').addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='team-code'){ e.preventDefault(); sendTeamChange(); } });
 
@@ -1025,21 +1063,11 @@ main.addEventListener('click',e=>{
   const wa=e.target.closest('a.wa');
   if(wa){
     wa.href=waHref();
-    const iss=issues();
-    if(iss.length){ e.preventDefault();
-      openModal(`<h3 id="modal-title">Vérifier avant d'envoyer</h3>
-        <p>${iss.length} point${iss.length>1?'s':''} à regarder (touchez pour y aller) :</p>
-        <ul class="issues">${iss.map(x=>`<li><button data-fix="${x.id}" data-fixf="${x.f}">${x.txt}</button></li>`).join('')}</ul>
-        <div class="btns">
-          <button class="primary" data-fix="${iss[0].id}" data-fixf="${iss[0].f}" data-autofocus>Compléter d'abord</button>
-          <a class="wa ghost" href="${waHref()}" target="_blank" rel="noopener">${waIcon}Envoyer quand même</a>
-          <p class="small">Les lignes à vérifier partent marquées «\u202f⚠ à vérifier\u202f».</p>
-        </div>`);
-      return;
-    }
+    if(checkBeforeSend('wa')){ e.preventDefault(); return; }
     if(!data.sent) setTimeout(askSent,50);
     return;
   }
+  if(e.target.closest('#sig')){ if(!checkBeforeSend('sig')) sendSignal(); return; }
   const more=e.target.closest('[data-more]');
   if(more){ openMore(more.dataset.id,''); return; }
   const go=e.target.closest('[data-goto]'); if(go){ setTab(go.dataset.goto); return; }
