@@ -749,10 +749,27 @@ function sendSignal(){
   const fb=()=>{ const sl=$('#slot'); if(sl){ sl.innerHTML=`<textarea class="copyfb" readonly></textarea>`; const ta=$('#slot textarea'); ta.value=txt; ta.focus(); ta.select(); } };
   try{ navigator.clipboard.writeText(txt).catch(fb); }catch(e){ fb(); }
   sigLeft=false;
-  try{ window.location.href='sgnl://'; }catch(e){}
-  setTimeout(()=>{ if(!sigLeft && document.visibilityState==='visible') toast('Signal ne s\'est pas ouvert. Le texte est copié\u202f: ouvrez Signal et collez-le.'); },1800);
+  try{ window.location.href='sgnl://signal.me/'; }catch(e){}
+  setTimeout(()=>{ if(!sigLeft && document.visibilityState==='visible') sigFailed(txt); },1800);
 }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') sigLeft=true; });
+/* Secours : le menu Partager du téléphone, où Signal apparaît, avec le texte déjà écrit */
+let sigText='';
+function sigFailed(txt){
+  sigText=txt;
+  openModal(`
+    <h3 id="modal-title">Signal ne s'est pas ouvert</h3>
+    <p>Le texte est copié. Vous pouvez ouvrir Signal vous-même et le coller, ou passer par le menu Partager du téléphone (le texte y est déjà écrit).</p>
+    <div class="btns">
+      ${navigator.share?`<button class="sig" id="sig-share" type="button" data-autofocus>${sigIcon}Ouvrir le menu Partager</button>`:''}
+      <button class="secondary" data-close${navigator.share?'':' data-autofocus'}>J'ouvre Signal moi-même</button>
+    </div>`);
+}
+function sigShare(){
+  const txt=sigText||resultText().replace(/\*/g,'');
+  closeModal();
+  navigator.share({text:txt}).then(()=>{ copiedUnsent=false; if(!data.sent) afterBack(askSent); }).catch(()=>{});
+}
 function checkBeforeSend(kind){
   const iss=issues(); if(!iss.length) return false;
   const anyway = kind==='sig'
@@ -889,6 +906,7 @@ $('#modal-box').addEventListener('click',e=>{
   const fix=e.target.closest('[data-fix]'); if(fix){ closeModal(); afterBack(()=>goField(fix.dataset.fix,fix.dataset.fixf)); return; }
   if(e.target.closest('a.wa')){ setTimeout(()=>{ closeModal(); if(!data.sent) afterBack(askSent); },50); }
   if(e.target.closest('#sig-anyway')){ closeModal(); sendSignal(); }
+  if(e.target.closest('#sig-share')) sigShare();
 });
 $('#modal-box').addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.id==='team-code'){ e.preventDefault(); sendTeamChange(); } });
 
