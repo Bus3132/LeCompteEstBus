@@ -201,6 +201,7 @@ a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:
 a.wa svg{width:24px;height:24px}
 button.sig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;background:var(--sig);color:#fff;border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;transition:filter .12s ease-out}
 button.sig svg{width:24px;height:24px}
+.sighint{margin:-4px 0 0;font-size:13px;color:var(--muted);text-align:center}
 .dialog button.sig.ghost{background:var(--surface);color:var(--sig);border:1.5px solid var(--sig);font-size:15px;min-height:44px;padding:11px 14px}
 .dialog button.sig.ghost svg{width:20px;height:20px}
 
@@ -689,6 +690,7 @@ function renderResult(){
     ${prevBlock()}
     <a class="wa" id="wa" href="${waHref()}" target="_blank" rel="noopener">${waIcon}${data.sent?'Renvoyer sur WhatsApp':'Envoyer sur WhatsApp'}</a>
     <button class="sig" id="sig" type="button">${sigIcon}${data.sent?'Renvoyer sur Signal':'Envoyer sur Signal'}</button>
+    <p class="sighint">Le texte est copié et Signal s'ouvre\u202f: choisissez le groupe, puis appui long → <b>Coller</b>.</p>
     <div class="actions">
       <button class="secondary" id="copy">Copier le texte</button>
       ${ALL.some(it=>filled(it.id))?'<button class="secondary" data-recount>Recompter tout</button>':''}
@@ -738,22 +740,19 @@ function doRecount(){
   toast(data.run>1 ? `${ordinal(data.run)} comptage commencé` : 'Nouveau comptage commencé');
 }
 function waHref(){ return 'https://wa.me/?text='+encodeURIComponent(resultText()); }
-/* Signal n'accepte pas de texte pré-rempli par lien : on passe par le bouton Partager du téléphone,
-   qui propose Signal. Sans partage possible, le texte est copié pour être collé dans Signal. */
+/* Signal n'accepte pas de texte pré-rempli par lien : on copie le texte, puis on ouvre l'appli Signal
+   (sgnl://). Il reste à choisir le groupe et à coller. Si Signal ne s'ouvre pas, le texte reste copié. */
+let sigLeft=false;
 function sendSignal(){
   const txt=resultText().replace(/\*/g,'');
-  if(navigator.share){
-    navigator.share({text:txt})
-      .then(()=>{ if(!data.sent) afterBack(askSent); })
-      .catch(err=>{ if(err && err.name==='AbortError') return; signalCopy(txt); });
-  } else signalCopy(txt);
-}
-function signalCopy(txt){
   if(!data.sent) copiedUnsent=true; // au retour dans l'appli, on demandera si le message est parti
-  const ok=()=>toast('Texte copié\u202f: ouvrez Signal et collez-le');
-  const fb=()=>{ const sl=$('#slot'); if(!sl){ toast('Copie impossible'); return; } sl.innerHTML=`<textarea class="copyfb" readonly></textarea>`; const ta=$('#slot textarea'); ta.value=txt; ta.focus(); ta.select(); toast('Texte sélectionné\u202f: copiez-le, puis collez-le dans Signal'); };
-  try{ navigator.clipboard.writeText(txt).then(ok,fb); }catch(e){ fb(); }
+  const fb=()=>{ const sl=$('#slot'); if(sl){ sl.innerHTML=`<textarea class="copyfb" readonly></textarea>`; const ta=$('#slot textarea'); ta.value=txt; ta.focus(); ta.select(); } };
+  try{ navigator.clipboard.writeText(txt).catch(fb); }catch(e){ fb(); }
+  sigLeft=false;
+  try{ window.location.href='sgnl://'; }catch(e){}
+  setTimeout(()=>{ if(!sigLeft && document.visibilityState==='visible') toast('Signal ne s\'est pas ouvert. Le texte est copié\u202f: ouvrez Signal et collez-le.'); },1800);
 }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') sigLeft=true; });
 function checkBeforeSend(kind){
   const iss=issues(); if(!iss.length) return false;
   const anyway = kind==='sig'

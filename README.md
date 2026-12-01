@@ -10,7 +10,7 @@ Appli de comptage quotidien des TSO (traitements de substitution aux opiacés) p
 
 - **Méthadone** (5, 10, 20, 40, 60 mg) : flacons du carton ouvert + cartons fermés (70 flacons) + nombre camion. Chaque dosage a la couleur de son étiquette.
 - **Buprénorphine** (0,4, 1, 2, 4, 6, 8 mg) et **Orobupré** (2, 8 mg) : comprimés hors boîte + boîtes fermées (7 cp) + nombre camion. Chaque ligne porte l'étiquette du produit (MÉTHA, BUPRÉ, ORO).
-- Tableau de ce qui reste (à relire avant d'envoyer), envoi sur WhatsApp ou sur Signal en dessous, copie du texte. Pour Signal, l'appli ouvre le menu Partager du téléphone : choisir Signal, puis le groupe (sans menu Partager, le texte est copié pour être collé dans Signal). Le message donne la date du comptage et l'heure de la dernière saisie.
+- Tableau de ce qui reste (à relire avant d'envoyer), envoi sur WhatsApp ou sur Signal en dessous, copie du texte. Pour Signal (qui n'accepte pas de texte pré-rempli), l'appli copie le texte et ouvre Signal : choisir le groupe, puis appui long → Coller. Si Signal ne s'ouvre pas, le texte reste copié. Le message donne la date du comptage et l'heure de la dernière saisie.
 - **Annuler / Rétablir** sans limite (désactivés une fois le comptage envoyé).
 - **Remise à zéro** toujours visible en haut, avec une demande de confirmation. On peut encore faire « Annuler » après.
 - **Nouveau jour** : à l'ouverture un autre jour, l'appli propose un nouveau comptage (ou de reprendre l'ancien).
