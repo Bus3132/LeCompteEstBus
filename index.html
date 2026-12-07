@@ -71,13 +71,19 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 /* ---------- Barre collante ---------- */
 @media (max-height:500px){ html:not(.typing) header{position:static} html:not(.typing){scroll-padding-top:16px} }
 /* Pendant la saisie : en-tête réduit aux onglets, barre « Suivant » collée au-dessus du clavier */
-html.typing{scroll-padding-top:90px;scroll-padding-bottom:96px}
-html.typing body{padding-bottom:96px}
+html.typing{scroll-padding-top:90px;scroll-padding-bottom:calc(var(--kbh,96px) + 8px)}
+html.typing body{padding-bottom:var(--kbh,96px)}
 /* la barre d'outils (52 px) passe au-dessus du bord : rien ne bouge sous le doigt, seuls les onglets restent collés */
 html.typing header{top:calc(env(safe-area-inset-top,0px) - 52px)}
 .nextwrap{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -8px 18px -14px var(--navy);
   padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.nextwrap .nextbar{display:block;max-width:560px;margin:0 auto}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:560px;margin:0 auto}
+.kp{height:52px;width:100%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-family:var(--f-num);font-size:26px;font-weight:600;box-shadow:0 1px 0 var(--line);user-select:none;-webkit-user-select:none}
+.kp.del svg{width:28px;height:28px;vertical-align:middle}
+.kp:active{background:#e3e8f0}
+.keypad .nextbar{min-height:52px;height:52px;border-radius:12px;font-size:17px;padding:0 6px;white-space:nowrap}
+/* Ordinateur (souris + clavier) : seulement « Suivant » */
+@media (hover:hover) and (pointer:fine){ .keypad .kp{display:none} .keypad .nextbar{grid-column:1/-1} }
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px 10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
 .toolbar{display:flex;gap:6px}
 .nextbar{width:100%;min-height:46px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;font-size:17px}
@@ -234,6 +240,7 @@ td .todo{font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--wa
 textarea.copyfb{width:100%;height:180px;font-family:var(--f-num);font-size:13px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+html.typing .toast{bottom:calc(var(--kbh,96px) + 10px)}
 
 /* ---------- Fenêtres (remise à zéro, installation) ---------- */
 .overlay{position:fixed;inset:0;z-index:20;background:rgba(13,42,94,.55);background:color-mix(in srgb,var(--navy) 55%,transparent);display:grid;place-items:center;
@@ -315,7 +322,14 @@ footer button{border:0;background:transparent;color:var(--blue);text-decoration:
   </footer>
 </div>
 
-<div class="nextwrap" id="nextwrap" hidden><button class="nextbar" id="nextbtn">Suivant ›</button></div>
+<div class="nextwrap" id="nextwrap" hidden>
+  <div class="keypad" role="group" aria-label="Pavé numérique">
+    <button class="kp" type="button" tabindex="-1" data-key="1">1</button><button class="kp" type="button" tabindex="-1" data-key="2">2</button><button class="kp" type="button" tabindex="-1" data-key="3">3</button>
+    <button class="kp" type="button" tabindex="-1" data-key="4">4</button><button class="kp" type="button" tabindex="-1" data-key="5">5</button><button class="kp" type="button" tabindex="-1" data-key="6">6</button>
+    <button class="kp" type="button" tabindex="-1" data-key="7">7</button><button class="kp" type="button" tabindex="-1" data-key="8">8</button><button class="kp" type="button" tabindex="-1" data-key="9">9</button>
+    <button class="kp del" type="button" tabindex="-1" data-key="del" aria-label="Effacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button><button class="kp" type="button" tabindex="-1" data-key="0">0</button><button class="nextbar" id="nextbtn">Suivant ›</button>
+  </div>
+</div>
 
 <div class="overlay" id="modal" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal-box"></div>
@@ -433,7 +447,9 @@ function updateChrome(){
   else { main.setAttribute('role','tabpanel'); main.setAttribute('aria-labelledby','tab-'+tab); }
 }
 
-const inputAttrs='inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off"';
+const inputAttrs='inputmode="none" pattern="[0-9]*" autocomplete="off"'
+/* Réglages camion : clavier numérique du téléphone (le pavé de l'appli ne sert qu'aux comptages) */
+const setAttrs='inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off"';
 
 /* ---------- Envoi / verrouillage ---------- */
 function markSent(){ askedSent=false; data.sent=Date.now(); persist(); render(); toast('Comptage envoyé et verrouillé'); }
@@ -611,8 +627,8 @@ function renderSettings(){
         <span class="h">Dosage</span><span class="h">Camion</span><span class="h">${g.unit} par ${g.container}</span>
         ${g.items.map(it=>`
           <span class="lbl"${it.color?` style="--dc:${it.color}"`:''}>${vial(it.color)}${it.label}</span>
-          <input class="num" id="sf-${it.id}" data-sid="${it.id}" data-sf="fixed" ${inputAttrs} value="${settings[it.id].fixed??''}" placeholder="0" aria-label="${it.sub} ${it.label} — nombre camion">
-          <input class="num" id="sp-${it.id}" data-sid="${it.id}" data-sf="per" ${inputAttrs} value="${settings[it.id].per}" aria-label="${it.sub} ${it.label} — ${g.unit} par ${g.container}">
+          <input class="num" id="sf-${it.id}" data-sid="${it.id}" data-sf="fixed" ${setAttrs} value="${settings[it.id].fixed??''}" placeholder="0" aria-label="${it.sub} ${it.label} — nombre camion">
+          <input class="num" id="sp-${it.id}" data-sid="${it.id}" data-sf="per" ${setAttrs} value="${settings[it.id].per}" aria-label="${it.sub} ${it.label} — ${g.unit} par ${g.container}">
         `).join('')}
       </div>
     </div>`).join('')}
@@ -980,19 +996,42 @@ function placeBar(){
 }
 function keepVisible(){
   const el=activeInput; if(!el || !el.isConnected) return;
-  const r=el.getBoundingClientRect(), top=VV?VV.offsetTop:0, bottom=top+(VV?VV.height:window.innerHeight);
+  const top=VV?VV.offsetTop:0, bottom=top+(VV?VV.height:window.innerHeight);
   const hb=$('header').getBoundingClientRect().bottom;
   const minTop=Math.max(top,hb)+8, maxBottom=bottom-(nextWrap.hidden?0:nextWrap.offsetHeight)-8;
+  // toute la ligne du dosage (case + calcul) si elle tient, sinon la case seule
+  const row=el.closest('.item'), rr=row && row.getBoundingClientRect();
+  const r=(rr && rr.height<=maxBottom-minTop) ? rr : el.getBoundingClientRect();
   if(r.bottom>maxBottom && r.top-(r.bottom-maxBottom)>=minTop) window.scrollBy(0, r.bottom-maxBottom);
   else if(r.top<minTop) window.scrollBy(0, r.top-minTop);
 }
 function startTyping(){
   if(nextWrap.hidden){ nextWrap.hidden=false; root.classList.add('typing'); }
+  root.style.setProperty('--kbh', nextWrap.offsetHeight+'px');
   placeBar(); setTimeout(keepVisible,60); setTimeout(()=>{ placeBar(); keepVisible(); },350);
 }
 function endTyping(){ nextWrap.hidden=true; root.classList.remove('typing'); }
 if(VV){ VV.addEventListener('resize',()=>{ placeBar(); keepVisible(); }); VV.addEventListener('scroll',placeBar); }
 nextBtn.addEventListener('mousedown',e=>e.preventDefault());
+/* Pavé numérique de l'appli : le focus reste dans la case (mousedown annulé), l'action se fait au clic */
+nextWrap.querySelectorAll('.kp').forEach(k=>k.addEventListener('mousedown',e=>e.preventDefault()));
+nextWrap.addEventListener('click',e=>{
+  const k=e.target.closest('.kp'); if(!k) return;
+  const el=activeInput; if(!el || !el.isConnected) return;
+  const key=k.dataset.key;
+  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(err){}
+  if(el.matches('input')){
+    const whole = el.value!=='' && el.selectionStart===0 && el.selectionEnd===el.value.length;
+    let v = key==='del' ? (whole ? '' : el.value.slice(0,-1)) : (whole ? key : (el.value+key).slice(0,4));
+    el.value=v; try{ el.setSelectionRange(v.length,v.length); }catch(err){}
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  } else if(el.matches('.chips[data-stop]')){
+    const id=el.dataset.id, g=ALL.find(x=>x.id===id).g;
+    if(key==='del') setClosed(id,'');
+    else if(+key<=g.chips) setClosed(id,key);
+    else openMore(id,key);
+  }
+});
 nextBtn.addEventListener('click',()=>{ if(activeInput) goNext(activeInput); });
 main.addEventListener('focusin',e=>{
   const t=e.target, st=stopOf(t);
