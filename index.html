@@ -985,7 +985,8 @@ function stops(){
 function goNext(from){
   const cur=stopOf(from)||from, all=stops();
   const nx=all.find(x=>x!==cur && !!(cur.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING));
-  if(nx) nx.focus(); else { cur.blur(); nextBtn.textContent='Suivant ›'; }
+  if(nx) nx.focus();
+  else { cur.blur(); nextBtn.textContent='Suivant ›'; if(tab==='oro') setTab('res'); } // fin de saisie : on montre le résultat
 }
 function selectAll(el){ try{ el.setSelectionRange(0,el.value.length); }catch(e){ try{ el.select(); }catch(e2){} } }
 // La barre « Suivant » suit le bas de la zone visible (au-dessus du clavier quand il est ouvert)
@@ -1038,7 +1039,7 @@ main.addEventListener('focusin',e=>{
   if(st){
     if(t.dataset.f) before=snap();
     activeInput=st; startTyping();
-    const all=stops(); nextBtn.textContent = all.indexOf(st)===all.length-1 ? 'Terminé ✓' : 'Suivant ›';
+    const all=stops(); nextBtn.textContent = all.indexOf(st)===all.length-1 ? (tab==='oro' ? 'Résultat ›' : 'Terminé ✓') : 'Suivant ›';
   }
   // Taper dans un champ déjà rempli remplace la valeur
   if(t.dataset.f || t.dataset.sf){
