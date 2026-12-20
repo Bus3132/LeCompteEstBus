@@ -32,7 +32,8 @@
   --metha:var(--orange); --bupre:var(--blue); --oro:var(--grey);
   --on-metha:#2a1700; --on-bupre:#ffffff; --on-oro:#ffffff;
   --wa:#15803f; --wa-ink:#ffffff; --sig:#2c6bed;
-  --warn:#b0480c; --warn-bg:#fdefe2; --danger:#c2410c;
+  --warn:#b42318; --warn-bg:#fff3f1; --danger:#c2410c; --pend:#6b7486; --pend-bg:#eceff5;
+  --ease-out:cubic-bezier(.16,1,.3,1);
   --f-brand:"Permanent Marker", "Marker Felt", "Arial Black", "Helvetica Neue", sans-serif;
   --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-num:"Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -117,7 +118,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 .tabs button[aria-selected="false"][data-tab]:not([data-tab="res"]){box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--g) 70%,transparent)}
 .tabs [data-tab="metha"]{--g:var(--metha);--on-g:var(--on-metha)} .tabs [data-tab="bupre"]{--g:var(--bupre);--on-g:var(--on-bupre)} .tabs [data-tab="oro"]{--g:var(--oro);--on-g:var(--on-oro)}
 .tabs button[aria-selected="true"] .badge{background:color-mix(in srgb,#fff 28%,transparent);color:inherit}
-.badge{font-family:var(--f-num);font-size:11px;min-width:18px;padding:1px 5px;border-radius:99px;background:var(--warn-bg);color:var(--warn)}
+.badge{font-family:var(--f-num);font-size:11px;min-width:18px;padding:1px 5px;border-radius:99px;background:var(--pend-bg);color:var(--navy)}
+.badge.pop{animation:pop .42s var(--ease-out)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
 .badge.done{background:transparent;color:inherit;opacity:.7}
 .status{display:flex;align-items:center;gap:6px;padding-top:8px;font-size:12px;color:var(--muted);font-family:var(--f-num);min-height:16px}
 .status .dot{width:8px;height:8px;border-radius:50%;background:#2f9e5b;flex:0 0 auto}
@@ -141,7 +144,7 @@ main{padding-top:10px}
 .resume div{display:flex;gap:8px;flex-wrap:wrap}
 .resume button{border:1px solid var(--line);background:var(--field);border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;font-size:15px}
 
-.list{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--g,var(--line));border-radius:14px;overflow:hidden}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cols,.row{display:grid;grid-template-columns:minmax(72px,1.1fr) 1fr 1fr minmax(64px,.9fr);gap:8px;align-items:center;padding:0 12px}
 .cols.c3,.row.c3{grid-template-columns:minmax(72px,1.1fr) 1fr minmax(72px,1fr)}
 .cols{padding-block:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
@@ -155,7 +158,8 @@ main{padding-top:10px}
 .ptag{display:inline-block;width:max-content;margin-top:3px;font-family:var(--f-body);font-size:11px;font-weight:700;letter-spacing:.05em;line-height:1.3;padding:1px 6px;border-radius:5px;background:var(--g);color:var(--on-g);vertical-align:2px}
 .dose small.ptag{display:block;color:var(--on-g);font-weight:700;font-size:11px}
 td .dl{display:inline-block;vertical-align:middle}
-td .ptag{display:block;margin:1px 0 0;font-size:10.5px;padding:0 5px}
+td .ptag{display:block;margin:1px 0 0;font-size:11px;padding:0 5px}
+td .why{display:block;font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--warn);white-space:normal;margin-top:2px}
 .vial{width:15px;height:24px;flex:0 0 auto;color:var(--muted)}
 input.num{width:100%;min-width:0;height:48px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;
   font-family:var(--f-num);font-size:22px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;padding:0 4px}
@@ -163,10 +167,21 @@ input.num::placeholder{color:var(--muted);opacity:.45;font-weight:400}
 input.num:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
 input.num.bad{border-color:var(--warn)}
 .total{text-align:right;font-family:var(--f-num);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}
-.total.empty{font-size:12px}
-.total .todo{display:inline-block;font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--warn);background:var(--warn-bg);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.total{transition:color .3s var(--ease-out)}
+.total .pv{display:inline-block}
+.total .none{color:var(--pend);font-weight:400}
+.total.part{color:var(--pend);font-weight:600}
+.total .pq{font-size:.75em;margin-left:2px}
+.total.chk{color:var(--warn)}
+.total .ai{width:18px;height:18px;vertical-align:-2px;margin-right:4px}
+/* Fiole (méthadone) ou plaquette (Bupré, Oro) : vide, à moitié, pleine selon la ligne */
+.vial .liq{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--lv,1));transition:transform .55s var(--ease-out)}
+.vial.blis .liq{transform-origin:50% 50%;transform:scale(calc(.35 + .65*var(--lv,1)));opacity:calc(.15 + .85*var(--lv,1));transition:transform .5s var(--ease-out),opacity .3s}
+[data-st="empty"]{--lv:0} [data-st="part"]{--lv:.45} [data-st="done"],[data-st="chk"]{--lv:1}
 .formula{padding:0 12px;font-family:var(--f-num);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.4em}
-.formula .w{color:var(--warn);font-family:var(--f-body);font-weight:700}
+.formula .w{font-family:var(--f-body);font-weight:700;color:var(--pend)}
+.formula .w.alert{color:var(--warn)}
+.formula .w.alert svg{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
 
 /* Cartons fermés : boutons 0 à 6 */
 .chips{display:flex;align-items:center;gap:4px;padding:4px 6px;margin:-4px 6px 0;flex-wrap:wrap;border-radius:12px}
@@ -184,7 +199,7 @@ input.num.bad{border-color:var(--warn)}
 
 .teamwarn{background:var(--warn-bg);color:var(--warn);border:1.5px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:15px}
 .sethelp{margin:0;font-size:14px;color:var(--muted)}
-.setcard{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--g,var(--line));border-radius:14px;overflow:hidden}
+.setcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .setcard h3{margin:0;padding:12px 14px 8px;font-size:17px;color:var(--navy)}
 .setgrid{display:grid;grid-template-columns:1fr 88px 88px;gap:8px 10px;align-items:center;padding:0 14px 14px}
 .setgrid .lbl{display:flex;align-items:center;gap:6px}
@@ -228,15 +243,29 @@ tr.grp td{font-family:var(--f-brand);font-weight:400;font-size:16px;letter-spaci
 tr:last-child td{border-bottom:0}
 .runinfo{margin:-6px 0 0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px}
 .runinfo b{color:var(--navy)}
-td .q{color:var(--warn);font-family:var(--f-body);font-weight:700}
+td .q{color:var(--pend);font-family:var(--f-body);font-weight:700}
 td .flag{color:var(--warn);font-family:var(--f-body)}
+td .flag .ai{width:16px;height:16px;vertical-align:-2px;margin-right:2px}
 tr.chk td.big{color:var(--warn)}
 details.prev{background:var(--surface);border:1px solid var(--line);border-radius:14px}
 details.prev summary{padding:12px 14px;min-height:44px;cursor:pointer;font-weight:700;font-size:15px;color:var(--navy)}
 details.prev .tablewrap{border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px}
 tr.diff td:not(:first-child){font-weight:700;color:var(--warn)}
-td .todo{font-family:var(--f-body);font-size:12px;font-weight:700;color:var(--warn);background:var(--warn-bg);padding:2px 8px;border-radius:99px}
+td .todo{font-family:var(--f-body);font-size:13px;font-weight:600;color:var(--pend)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.donecard{background:var(--surface);border:1.5px solid var(--navy);border-radius:16px;padding:14px 16px 16px;display:grid;gap:6px;overflow:hidden}
+.donecard .road{position:relative;height:62px}
+.donecard .road::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:7px;border-radius:4px;background:linear-gradient(90deg,var(--navy) 0 45%,var(--grey) 45% 60%,var(--orange) 60% 100%);clip-path:polygon(0 30%,4% 0,96% 10%,100% 60%,97% 100%,2% 85%)}
+.donecard .busimg{position:absolute;right:6px;bottom:6px;width:58px;height:58px;border-radius:12px}
+.donecard.go .busimg{animation:drive 1.15s var(--ease-out) both}
+@keyframes drive{0%{transform:translateX(calc(-100cqw - 70px))}78%{transform:translateX(4px) rotate(-1.5deg)}100%{transform:none}}
+.donecard .road{container-type:inline-size}
+.donecard .dtitle{margin:0;font-family:var(--f-brand);font-size:26px;line-height:1.05;color:var(--navy);transform:rotate(-1.5deg);transform-origin:left}
+.donecard .dtitle .bus{color:var(--orange);-webkit-text-stroke:1.5px var(--navy);paint-order:stroke fill}
+.donecard .dsub{margin:0;color:var(--muted);font-size:15px}
+.donecard .dsub b{color:var(--navy)}
+.donecard .lockbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.donecard .lockbtns button{min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;color:var(--navy)}
 textarea.copyfb{width:100%;height:180px;font-family:var(--f-num);font-size:13px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
@@ -271,6 +300,18 @@ html.typing .toast{bottom:calc(var(--kbh,96px) + 10px)}
 footer{margin-top:28px;text-align:center;font-size:12px;color:var(--muted);display:grid;gap:8px;justify-items:center}
 footer .brush{width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--navy) 0 45%,var(--grey) 45% 60%,var(--orange) 60% 100%);opacity:.85;clip-path:polygon(0 30%,4% 0,96% 10%,100% 60%,97% 100%,2% 85%)}
 footer button{border:0;background:transparent;color:var(--blue);text-decoration:underline;font-weight:700;font-size:14px;min-height:44px;padding:4px 8px}
+/* Changement d'onglet : l'écran glisse dans le sens du parcours (Métha → Bupré → Oro → Résultat) */
+main{view-transition-name:panel}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-group(panel){animation:none}
+::view-transition-old(panel){animation:vt-out .16s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(panel){animation:vt-in .3s var(--ease-out) both}
+html[data-vt="back"]::view-transition-old(panel){animation-name:vt-out-back}
+html[data-vt="back"]::view-transition-new(panel){animation-name:vt-in-back}
+@keyframes vt-out{to{opacity:0;transform:translateX(-24px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(40px)}}
+@keyframes vt-out-back{to{opacity:0;transform:translateX(24px)}}
+@keyframes vt-in-back{from{opacity:0;transform:translateX(-40px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -352,7 +393,15 @@ const DEFAULT_CAMION = {
 
 // Couleurs des étiquettes des flacons de sirop Méthadone AP-HP
 const METHA_COLORS={5:'#f3a6c4',10:'#f8b234',20:'#aab0b7',40:'#8fc740',60:'#3db5e6'};
-function vial(c){ return c ? `<svg class="vial" viewBox="0 0 15 24" aria-hidden="true"><rect x="3.5" y="0.5" width="8" height="5" rx="1.2" fill="${c}" stroke="#14203a" stroke-opacity=".6" stroke-width=".9"/><rect x="1" y="5.5" width="13" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2.6" y="12" width="9.8" height="10" rx="1.4" fill="${c}" stroke="#14203a" stroke-opacity=".6" stroke-width=".9"/></svg>` : ''; }
+/* Fiole (méthadone, bouchon à la couleur de l'étiquette) ou plaquette (Bupré, Oro, couleur du produit).
+   Le contenu (.liq) se remplit selon l'état de la ligne : vide, à moitié, complète (data-st). */
+function vial(c){
+  if(!c) return `<svg class="vial blis" viewBox="0 0 15 24" aria-hidden="true"><rect x="1" y="1" width="13" height="22" rx="2.5" fill="#fff" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.3" r="3.4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width=".9"/><circle cx="7.5" cy="16.7" r="3.4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width=".9"/><circle class="liq" cx="7.5" cy="7.3" r="3.4" style="fill:var(--g)"/><circle class="liq" cx="7.5" cy="16.7" r="3.4" style="fill:var(--g)"/></svg>`;
+  return `<svg class="vial" viewBox="0 0 15 24" aria-hidden="true"><rect x="3.5" y="0.5" width="8" height="5" rx="1.2" fill="${c}" stroke="#14203a" stroke-opacity=".6" stroke-width=".9"/><rect x="1" y="5.5" width="13" height="18" rx="2.5" fill="#fff" stroke="currentColor" stroke-width="1.2"/><rect class="liq" x="2.6" y="8" width="9.8" height="14" rx="1.4" fill="${c}" stroke="#14203a" stroke-opacity=".6" stroke-width=".9"/></svg>`;
+}
+function rowState(id){ return !filled(id) ? 'empty' : !complete(id) ? 'part' : problem(id) ? 'chk' : 'done'; }
+const reduceMotion=()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 const GROUPS = [
   { id:'metha', short:'MÉTHA', name:'Méthadone', unit:'flacons', container:'carton', openLbl:'Carton ouvert', closedLbl:'Cartons fermés', per:70, chips:6,
     items:[5,10,20,40,60].map(d=>({id:'m'+d, label:d+' mg', sub:'Méthadone', color:METHA_COLORS[d]})) },
@@ -437,9 +486,14 @@ function updateChrome(){
   // Comptage envoyé = verrouillé : seul « Modifier » le rouvre
   $('#undo').disabled = !!data.sent || history.length===0;
   $('#redo').disabled = !!data.sent || future.length===0;
+  $('#reset').disabled = !!data.sent;
+  $('#reset').title = data.sent ? 'Comptage envoyé : utilisez « Recompter » pour en commencer un nouveau' : 'Effacer toutes les saisies et recommencer';
   GROUPS.forEach(g=>{
     const left = g.items.filter(it=>!complete(it.id)).length;
-    const b=$('#b-'+g.id); b.textContent = left ? left : '✓'; b.classList.toggle('done', !left);
+    const b=$('#b-'+g.id), wasDone=b.classList.contains('done');
+    b.textContent = left ? left : '✓'; b.classList.toggle('done', !left);
+    if(!left && !wasDone && b.dataset.init){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    b.dataset.init='1';
     b.title = left ? left+(left>1?' dosages':' dosage')+' à compter' : 'Tout est compté';
   });
   document.querySelectorAll('.tabs button').forEach(b=>{ const on=b.dataset.tab===tab; b.setAttribute('aria-selected', on); b.tabIndex = on || (tab==='set' && b.dataset.tab===backTab) ? 0 : -1; });
@@ -452,7 +506,24 @@ const inputAttrs='inputmode="none" pattern="[0-9]*" autocomplete="off"'
 const setAttrs='inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off"';
 
 /* ---------- Envoi / verrouillage ---------- */
-function markSent(){ askedSent=false; data.sent=Date.now(); persist(); render(); toast('Comptage envoyé et verrouillé'); }
+let sendVia='', justSent=false;
+function markSent(){
+  askedSent=false; data.sent=Date.now(); data.via=sendVia||''; justSent=true;
+  buzz([30,90,30]); // « pouet-pouet »
+  $('#live').textContent='Comptage envoyé et verrouillé';
+  if(tab!=='res') setTab('res'); else { persist(); render(); }
+  window.scrollTo({top:0});
+}
+function doneCard(){
+  const go=justSent && !reduceMotion(); justSent=false;
+  const d=new Date(data.sent), when=(d.toLocaleDateString('fr-FR')===todayShort()?'':d.toLocaleDateString('fr-FR').slice(0,5)+' ')+hhmm(d);
+  return `<div class="donecard${go?' go':''}" role="status">
+    <div class="road" aria-hidden="true"><img class="busimg" src="img/mascotte.png" alt="" width="58" height="58"></div>
+    <p class="dtitle">Le compte est <span class="bus">bus</span>\u202f!</p>
+    <p class="dsub">Envoyé${data.via?` sur <b>${data.via}</b>`:''} à <b>${when}</b>. Le comptage est verrouillé.</p>
+    <div class="lockbtns"><button data-unlock title="Rouvrir les cases pour corriger une erreur">Modifier</button><button data-recount title="Recommencer tout le comptage (le précédent reste visible)">Recompter</button></div>
+  </div>`;
+}
 /* WhatsApp s'ouvre, mais on ne verrouille qu'une fois l'envoi confirmé (le partage a pu être annulé) */
 let askedSent=false;
 function askSent(){
@@ -590,9 +661,9 @@ function renderGroup(g){
     <div class="list">
       <div class="cols ${c3}"><span>Dosage</span><span>${g.openLbl}</span>${g.chips?'':`<span>${g.closedLbl}</span>`}<span>Reste</span></div>
       ${g.items.map(it=>`
-      <div class="item" data-id="${it.id}"${it.color?` style="--dc:${it.color}"`:''}>
+      <div class="item" data-id="${it.id}" data-st="${rowState(it.id)}"${it.color?` style="--dc:${it.color}"`:''}>
         <div class="row ${c3}">
-          <div class="dose">${vial(it.color)}<span>${it.label}<small class="ptag">${g.short}</small></span></div>
+          <div class="dose">${vial(it.color)}<span>${it.label}</span></div>
           <input class="num" id="o-${it.id}" data-id="${it.id}" data-f="open" ${inputAttrs}${dis} placeholder="" aria-label="${it.sub} ${it.label} — ${g.openLbl}">
           ${g.chips?'':`<input class="num" id="c-${it.id}" data-id="${it.id}" data-f="closed" ${inputAttrs}${dis} placeholder="" aria-label="${it.sub} ${it.label} — ${g.closedLbl}">`}
           <div class="total" id="tot-${it.id}"></div>
@@ -650,15 +721,24 @@ function syncChips(id){
 
 function showMore(id,on){ const w=$('#mf-'+id); if(w) w.hidden=!on; }
 
-function refreshRow(id){
+function refreshRow(id,fromInput){
   const it=ALL.find(x=>x.id===id), g=it.g, c=data.counts[id], s=settings[id];
   const tot=$('#tot-'+id), f=$('#f-'+id); if(!tot) return;
-  const o=$('#o-'+id);
-  if(!filled(id)){ tot.innerHTML='<span class="todo">à compter</span>'; tot.classList.add('empty'); f.textContent=''; o&&o.classList.remove('bad'); return; }
-  tot.textContent=total(id); tot.classList.remove('empty');
+  const o=$('#o-'+id), item=tot.closest('.item'), st=rowState(id);
+  if(item){ const was=item.dataset.st; item.dataset.st=st; if(fromInput && was && was!=='done' && st==='done') buzz([6,50,10]); }
+  tot.classList.toggle('part', st==='part'); tot.classList.toggle('chk', st==='chk'); tot.classList.toggle('empty', st==='empty');
+  if(st==='empty'){ tot.innerHTML='<span class="none" aria-hidden="true">—</span><span class="sr">à compter</span>'; delete tot.dataset.v; f.textContent=''; f.dataset.w=''; o&&o.classList.remove('bad'); return; }
+  const v=String(total(id)), old=tot.dataset.v; tot.dataset.v=v;
+  tot.innerHTML = st==='part' ? `<span class="pv">${v}</span><span class="pq" aria-hidden="true">?</span><span class="sr"> (incomplet)</span>`
+    : st==='chk' ? `${alertIcon}<span class="pv">${v}</span>` : `<span class="pv">${v}</span>`;
+  // Le total roule comme un compteur mécanique quand il change à la saisie
+  if(fromInput && old!==undefined && old!==v && !reduceMotion()){
+    const pv=tot.querySelector('.pv'), up=n(v)>n(old);
+    try{ pv.animate([{transform:`translateY(${up?'55%':'-55%'})`,opacity:.15},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.16,1,.3,1)'}); }catch(e){}
+  }
   let txt = `${c.open===''?'?':n(c.open)} + ${c.closed===''?'?':n(c.closed)} × ${s.per} + ${n(s.fixed)} camion = ${total(id)}`;
   let warn='';
-  if(g.chips && n(c.open)>=s.per) warn = ` <span class="w">${g.container} ouvert ≥ ${s.per} : à vérifier</span>`;
+  if(g.chips && n(c.open)>=s.per) warn = ` <span class="w alert">${alertIcon}${g.container} ouvert ≥ ${s.per} : à vérifier</span>`;
   else if(c.open!=='' && c.closed==='') warn = ` <span class="w">${g.closedLbl.toLowerCase()} ?</span>`;
   else if(c.open==='' && c.closed!=='') warn = ` <span class="w">${g.openLbl.toLowerCase()} ?</span>`;
   o&&o.classList.toggle('bad', !!g.chips && n(c.open)>=s.per);
@@ -681,6 +761,7 @@ function resultText(){
   return t.trim();
 }
 const waIcon='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.6 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.5Z"/></svg>';
+const alertIcon='<svg class="ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 const sigIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/></svg>';
 
 function cell(v,suffix){ return v==='' ? '<span class="q">— ?</span>' : n(v)+(suffix||''); }
@@ -688,7 +769,7 @@ function renderResult(){
   const missing = ALL.filter(it=>!complete(it.id)).length, le=lastEntryTxt();
   main.innerHTML = `
   <section class="panel">
-    ${resumeBanner()}${lockBanner()}<div class="ghead"><h2><span class="pill">TOTAL</span>Ce qui reste</h2></div>
+    ${resumeBanner()}${data.sent?doneCard():''}<div class="ghead"><h2><span class="pill">TOTAL</span>Ce qui reste</h2></div>
     <p class="runinfo"><b>${countTitle()}</b>${le?`<span>${le}</span>`:''}</p>
     ${missing?`<div class="notice"><span>${missing} dosage${missing>1?'s':''} pas encore compté${missing>1?'s':''} en entier.</span></div>`:''}
     <div class="tablewrap"><table>
@@ -696,10 +777,10 @@ function renderResult(){
         <tr class="grp"><td colspan="5">${g.name} · ${g.unit}</td></tr>
         <tr class="sub"><th scope="col">Dosage</th><th scope="col">${g.openLbl}</th><th scope="col">${g.closedLbl}</th><th scope="col">Camion</th><th scope="col">Reste</th></tr>
         ${g.items.map(it=>{ const c=data.counts[it.id], s=settings[it.id], st=it.color?` style="--dc:${it.color}"`:'';
-          const pb=problem(it.id);
+          const pb=problem(it.id), rs=rowState(it.id), tag=g.chips?'':`<span class="ptag">${g.short}</span>`;
           return filled(it.id)
-          ? `<tr${st}${pb?' class="chk"':''}><td>${vial(it.color)}<span class="dl">${it.label}<span class="ptag">${g.short}</span></span></td><td>${cell(c.open)}</td><td>${cell(c.closed,' × '+s.per)}</td><td>${n(s.fixed)}</td><td class="big">${pb?'<span class="flag" title="À vérifier : '+pb.txt+'">⚠</span> ':''}${total(it.id)}</td></tr>`
-          : `<tr${st}><td>${vial(it.color)}<span class="dl">${it.label}<span class="ptag">${g.short}</span></span></td><td colspan="4" style="text-align:right"><span class="todo">à compter</span></td></tr>`;
+          ? `<tr${st} data-st="${rs}"${pb?' class="chk"':''}><td>${vial(it.color)}<span class="dl">${it.label}${tag}${pb?`<span class="why">${pb.txt}</span>`:''}</span></td><td>${cell(c.open)}</td><td>${cell(c.closed,' × '+s.per)}</td><td>${n(s.fixed)}</td><td class="big">${pb?`<span class="flag">${alertIcon}<span class="sr">À vérifier : </span></span>`:''}${total(it.id)}</td></tr>`
+          : `<tr${st} data-st="empty"><td>${vial(it.color)}<span class="dl">${it.label}${tag}</span></td><td colspan="4" style="text-align:right"><span class="todo">à compter</span></td></tr>`;
         }).join('')}
       </tbody>`).join('')}
     </table></div>
@@ -723,7 +804,7 @@ function prevBlock(){
       <thead><tr><th>Dosage</th><th>${pr.time?hhmm(new Date(pr.time)):ordinal(pr.run)}</th><th>Maintenant</th></tr></thead>
       ${GROUPS.map(g=>`<tbody class="${g.id}"><tr class="grp"><td colspan="3">${g.name} · ${g.unit}</td></tr>
         ${g.items.map(it=>{ const a=pr.tot[it.id], b=filled(it.id)?total(it.id):null, st=it.color?` style="--dc:${it.color}"`:'';
-          return `<tr${st}${a!=null&&b!=null&&a!==b?' class="diff"':''}><td>${vial(it.color)}<span class="dl">${it.label}<span class="ptag">${g.short}</span></span></td><td>${a==null?'—':a}${pr.flag&&pr.flag[it.id]?' ⚠':''}</td><td>${b==null?'<span class="todo">à compter</span>':b}</td></tr>`; }).join('')}
+          return `<tr${st} data-st="done"${a!=null&&b!=null&&a!==b?' class="diff"':''}><td>${vial(it.color)}<span class="dl">${it.label}${g.chips?'':`<span class="ptag">${g.short}</span>`}</span></td><td>${a==null?'—':a}${pr.flag&&pr.flag[it.id]?' ⚠':''}</td><td>${b==null?'<span class="todo">à compter</span>':b}</td></tr>`; }).join('')}
       </tbody>`).join('')}
     </table></div>
   </details>`).join('');
@@ -760,6 +841,7 @@ function waHref(){ return 'https://wa.me/?text='+encodeURIComponent(resultText()
    (sgnl://). Il reste à choisir le groupe et à coller. Si Signal ne s'ouvre pas, le texte reste copié. */
 let sigLeft=false;
 function sendSignal(){
+  sendVia='Signal';
   const txt=resultText().replace(/\*/g,'');
   if(!data.sent) copiedUnsent=true; // au retour dans l'appli, on demandera si le message est parti
   const fb=()=>{ const sl=$('#slot'); if(sl){ sl.innerHTML=`<textarea class="copyfb" readonly></textarea>`; const ta=$('#slot textarea'); ta.value=txt; ta.focus(); ta.select(); } };
@@ -797,6 +879,7 @@ function checkBeforeSend(kind){
         <div class="btns">
           <button class="primary" data-fix="${iss[0].id}" data-fixf="${iss[0].f}" data-autofocus>Compléter d'abord</button>
           ${anyway}
+          <button class="secondary" data-close>Revenir au résultat</button>
           <p class="small">Les lignes à vérifier partent marquées «\u202f⚠ à vérifier\u202f».</p>
         </div>`);
   return true;
@@ -878,6 +961,7 @@ $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal' || e.target.c
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#modal').hidden) closeModal(); });
 
 function askReset(){
+  if(data.sent){ toast('Comptage envoyé\u202f: utilisez «\u202fRecompter\u202f» pour en commencer un nouveau'); return; }
   const done = ALL.filter(it=>filled(it.id));
   if(!done.length){ toast('Rien à effacer : le comptage est déjà vide'); return; }
   openModal(`
@@ -920,7 +1004,7 @@ $('#modal-box').addEventListener('click',e=>{
   if(e.target.closest('#sent-yes')){ closeModal(); markSent(); }
   if(e.target.closest('#recount-yes')) doRecount();
   const fix=e.target.closest('[data-fix]'); if(fix){ closeModal(); afterBack(()=>goField(fix.dataset.fix,fix.dataset.fixf)); return; }
-  if(e.target.closest('a.wa')){ setTimeout(()=>{ closeModal(); if(!data.sent) afterBack(askSent); },50); }
+  if(e.target.closest('a.wa')){ sendVia='WhatsApp'; setTimeout(()=>{ closeModal(); if(!data.sent) afterBack(askSent); },50); }
   if(e.target.closest('#sig-anyway')){ closeModal(); sendSignal(); }
   if(e.target.closest('#sig-share')) sigShare();
 });
@@ -974,6 +1058,7 @@ let before=null, activeInput=null, justFocused=null, keepCaret=null;
 const nextBtn=$('#nextbtn'), nextWrap=$('#nextwrap'), VV=window.visualViewport, root=document.documentElement;
 /* Étapes de « Suivant » : chaque champ, et pour la méthadone la rangée des cartons fermés
    (sauf quand « 7+ » est choisi : on passe alors par le champ du nombre de cartons) */
+const NEXT_TAB={metha:'bupre',bupre:'oro',oro:'res'}, NEXT_LBL={metha:'Bupré ›',bupre:'Oro ›',oro:'Résultat ›'};
 function stopOf(el){ return el && el.closest ? (el.matches('input[data-f]') ? el : el.closest('.chips[data-stop]')) : null; }
 function stops(){
   return [...main.querySelectorAll('input[data-f], .chips[data-stop]')].filter(x=>{
@@ -985,8 +1070,10 @@ function stops(){
 function goNext(from){
   const cur=stopOf(from)||from, all=stops();
   const nx=all.find(x=>x!==cur && !!(cur.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING));
-  if(nx) nx.focus();
-  else { cur.blur(); nextBtn.textContent='Suivant ›'; if(tab==='oro') setTab('res'); } // fin de saisie : on montre le résultat
+  if(nx){ nx.focus(); return; }
+  // Fin d'un onglet : on enchaîne sur le suivant (Métha → Bupré → Oro → Résultat)
+  const nt=NEXT_TAB[tab]; cur.blur(); nextBtn.textContent='Suivant ›';
+  if(nt) setTab(nt).then(()=>{ if(nt!=='res'){ const first=stops()[0]; if(first) first.focus(); } });
 }
 function selectAll(el){ try{ el.setSelectionRange(0,el.value.length); }catch(e){ try{ el.select(); }catch(e2){} } }
 // La barre « Suivant » suit le bas de la zone visible (au-dessus du clavier quand il est ouvert)
@@ -1039,7 +1126,7 @@ main.addEventListener('focusin',e=>{
   if(st){
     if(t.dataset.f) before=snap();
     activeInput=st; startTyping();
-    const all=stops(); nextBtn.textContent = all.indexOf(st)===all.length-1 ? (tab==='oro' ? 'Résultat ›' : 'Terminé ✓') : 'Suivant ›';
+    const all=stops(); nextBtn.textContent = all.indexOf(st)===all.length-1 ? (NEXT_LBL[tab]||'Terminé ✓') : 'Suivant ›';
   }
   // Taper dans un champ déjà rempli remplace la valeur
   if(t.dataset.f || t.dataset.sf){
@@ -1056,7 +1143,7 @@ main.addEventListener('input',e=>{
     if(clean!==el.value) el.value=clean;
     data.counts[el.dataset.id][el.dataset.f]=clean;
     lastId=el.dataset.id; markHere();
-    persist(); refreshRow(el.dataset.id);
+    persist(); refreshRow(el.dataset.id,true);
     if(el.dataset.f==='closed') syncChips(el.dataset.id);
   } else if(el.dataset.sf){
     const clean=el.value.replace(/\D/g,'').slice(0,4); if(clean!==el.value) el.value=clean; // appliqué seulement après confirmation
@@ -1076,7 +1163,7 @@ main.addEventListener('focusout',e=>{
 function setClosed(id,v){
   const b=snap(); data.counts[id].closed=v; lastId=id; markHere();
   const inp=$('#c-'+id); inp.value=v; showMore(id, n(v)>ALL.find(x=>x.id===id).g.chips);
-  persist(); pushHistory(b); syncChips(id); refreshRow(id);
+  persist(); pushHistory(b); syncChips(id); refreshRow(id,true);
 }
 function openMore(id,digit){
   const inp=$('#c-'+id), more=main.querySelector(`[data-more][data-id="${id}"]`);
@@ -1115,11 +1202,11 @@ main.addEventListener('click',e=>{
   }
   if(e.target.closest('[data-resume-ok]')){ showResume=false; render(); return; }
   if(e.target.closest('[data-resume-new]')){ askNewDay(); return; }
-  if(e.target.closest('[data-unlock]')){ data.sent=null; persist(); render(); toast('Saisies déverrouillées'); return; }
+  if(e.target.closest('[data-unlock]')){ data.sent=null; data.via=''; persist(); render(); toast('Saisies déverrouillées'); return; }
   if(e.target.closest('[data-recount]')){ askRecount(); return; }
   const wa=e.target.closest('a.wa');
   if(wa){
-    wa.href=waHref();
+    wa.href=waHref(); sendVia='WhatsApp';
     if(checkBeforeSend('wa')){ e.preventDefault(); return; }
     if(!data.sent) setTimeout(askSent,50);
     return;
@@ -1136,7 +1223,7 @@ main.addEventListener('click',e=>{
 // Mène au champ d'une dose (change d'onglet si besoin)
 function goField(id,f){
   const it=ALL.find(x=>x.id===id); if(!it) return;
-  if(tab!==it.g.id) setTab(it.g.id);
+  if(tab!==it.g.id){ setTab(it.g.id).then(()=>goField(id,f)); return; }
   let el = f==='closed' ? (it.g.chips && $('#mf-'+id) && $('#mf-'+id).hidden ? main.querySelector(`.chips[data-id="${id}"]`) : $('#c-'+id)) : $('#o-'+id);
   if(el && el.disabled) el=main.querySelector(`.item[data-id="${id}"]`);
   if(el){ el.scrollIntoView({block:'center'}); el.focus({preventScroll:true}); }
@@ -1146,13 +1233,26 @@ function copyResult(){
   const txt=resultText().replace(/\*/g,'');
   const fallback=()=>{ $('#slot').innerHTML=`<textarea class="copyfb" readonly></textarea>`; const ta=$('#slot textarea'); ta.value=txt; ta.focus(); ta.select(); toast('Texte sélectionné : copiez-le'); };
   if(!data.sent) copiedUnsent=true; // au retour dans l'appli, on demandera si le message est parti
+  sendVia='';
   try{ navigator.clipboard.writeText(txt).then(()=>toast('Résultat copié'),fallback); }catch(err){ fallback(); }
 }
 
 function setTab(t,fromBack){
   if(t==='set' && tab!=='set') backTab=tab;
   if(!fromBack && t!==tab){ exitArmed=false; navPush({cb:'app',tab:t}); }
-  tab=t; if(t!=='set') save(KEYTAB,t); persist(); render(); window.scrollTo({top:0});
+  const pos=x=>x==='set'?ORDER.length:ORDER.indexOf(x), dir = t===tab ? null : (pos(t)>pos(tab) ? 'fwd' : 'back');
+  return viewSwap(()=>{ tab=t; if(t!=='set') save(KEYTAB,t); persist(); render(); window.scrollTo({top:0}); }, dir);
+}
+/* L'écran glisse dans le sens du parcours (View Transitions). Sans support, ou avec « animations réduites » :
+   changement direct. Renvoie une promesse résolue quand le nouvel écran est en place. */
+function viewSwap(fn,dir){
+  if(!dir || !document.startViewTransition || reduceMotion() || !$('#modal').hidden){ fn(); return Promise.resolve(); }
+  const root=document.documentElement; root.dataset.vt=dir;
+  try{
+    const vt=document.startViewTransition(fn);
+    vt.finished.catch(()=>{}).finally(()=>{ if(root.dataset.vt===dir) delete root.dataset.vt; });
+    return vt.updateCallbackDone.catch(()=>{});
+  }catch(e){ delete document.documentElement.dataset.vt; fn(); return Promise.resolve(); }
 }
 document.querySelector('.tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab); });
 // Onglets au clavier : flèches gauche/droite, Début, Fin
