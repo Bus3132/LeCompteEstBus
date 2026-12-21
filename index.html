@@ -411,7 +411,20 @@ function vial(c){
 }
 function rowState(id){ return !filled(id) ? 'empty' : !complete(id) ? 'part' : problem(id) ? 'chk' : 'done'; }
 const reduceMotion=()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
-function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+/* Vibration : Android par navigator.vibrate ; iPhone (iOS 18+) n'a pas cette fonction, mais un
+   interrupteur <input switch> caché donne un petit retour haptique quand on le touche. */
+let hapLbl=null;
+function iosTick(){
+  try{
+    if(!hapLbl){ hapLbl=document.createElement('label'); hapLbl.setAttribute('aria-hidden','true'); hapLbl.style.display='none';
+      const i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); i.tabIndex=-1; hapLbl.appendChild(i); document.body.appendChild(hapLbl); }
+    hapLbl.click();
+  }catch(e){}
+}
+function buzz(p){
+  try{ if(navigator.vibrate){ navigator.vibrate(p); return; } }catch(e){}
+  if(isIOS) iosTick();
+}
 const GROUPS = [
   { id:'metha', short:'MÉTHA', name:'Méthadone', unit:'flacons', container:'carton', openLbl:'Carton ouvert', closedLbl:'Cartons fermés', per:70, chips:6,
     items:[5,10,20,40,60].map(d=>({id:'m'+d, label:d+' mg', sub:'Méthadone', color:METHA_COLORS[d]})) },
