@@ -532,7 +532,7 @@ const setAttrs='inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocom
 let sendVia='', justSent=false;
 function markSent(){
   askedSent=false; data.sent=Date.now(); data.via=sendVia||''; justSent=true;
-  buzz([30,90,30]); // « pouet-pouet »
+  buzz([60,100,60]); // « pouet-pouet »
   $('#live').textContent='Comptage envoyé et verrouillé';
   if(tab!=='res') setTab('res'); else { persist(); render(); }
   window.scrollTo({top:0});
@@ -748,7 +748,7 @@ function refreshRow(id,fromInput){
   const it=ALL.find(x=>x.id===id), g=it.g, c=data.counts[id], s=settings[id];
   const tot=$('#tot-'+id), f=$('#f-'+id); if(!tot) return;
   const o=$('#o-'+id), item=tot.closest('.item'), st=rowState(id);
-  if(item){ const was=item.dataset.st; item.dataset.st=st; if(fromInput && was && was!=='done' && st==='done') buzz([6,50,10]); }
+  if(item){ const was=item.dataset.st; item.dataset.st=st; if(fromInput && was && was!=='done' && st==='done') buzz([25,70,45]); }
   tot.classList.toggle('part', st==='part'); tot.classList.toggle('chk', st==='chk'); tot.classList.toggle('empty', st==='empty');
   if(st==='empty'){ tot.innerHTML='<span class="none" aria-hidden="true">—</span><span class="sr">à compter</span>'; delete tot.dataset.v; f.textContent=''; f.dataset.w=''; o&&o.classList.remove('bad'); return; }
   const v=String(total(id)), old=tot.dataset.v; tot.dataset.v=v;
@@ -1096,7 +1096,7 @@ function goNext(from){
   const nx=all.find(x=>x!==cur && !!(cur.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING));
   if(nx){ nx.focus(); return; }
   // Fin d'un onglet : on enchaîne sur le suivant (Métha → Bupré → Oro → Résultat)
-  const nt=NEXT_TAB[tab]; cur.blur(); nextBtn.textContent='Suivant ›'; buzz([10,40,10]);
+  const nt=NEXT_TAB[tab]; cur.blur(); nextBtn.textContent='Suivant ›'; buzz([30,60,30]);
   if(nt) setTab(nt).then(()=>{ if(nt!=='res'){ const first=stops()[0]; if(first) first.focus(); } });
 }
 function selectAll(el){ try{ el.setSelectionRange(0,el.value.length); }catch(e){ try{ el.select(); }catch(e2){} } }
@@ -1150,7 +1150,7 @@ nextWrap.addEventListener('click',e=>{
   const k=e.target.closest('.kp'); if(!k) return;
   const el=activeInput; if(!el || !el.isConnected) return;
   const key=k.dataset.key;
-  buzz(key==='del' ? 14 : 8);
+  buzz(key==='del' ? 40 : 25);
   if(el.matches('input')){
     const whole = el.value!=='' && el.selectionStart===0 && el.selectionEnd===el.value.length;
     let v = key==='del' ? (whole ? '' : el.value.slice(0,-1)) : (whole ? key : (el.value+key).slice(0,4));
@@ -1163,7 +1163,7 @@ nextWrap.addEventListener('click',e=>{
     else openMore(id,key);
   }
 });
-nextBtn.addEventListener('click',()=>{ if(activeInput){ buzz(5); goNext(activeInput); } });
+nextBtn.addEventListener('click',()=>{ if(activeInput){ buzz(20); goNext(activeInput); } });
 main.addEventListener('focusin',e=>{
   const t=e.target, st=stopOf(t);
   if(st){
@@ -1237,7 +1237,7 @@ main.addEventListener('keydown',e=>{
 main.addEventListener('click',e=>{
   const chip=e.target.closest('[data-chip]');
   if(chip){
-    const id=chip.dataset.id; buzz(10);
+    const id=chip.dataset.id; buzz(25);
     setClosed(id,chip.dataset.chip);
     const items=[...main.querySelectorAll('.item')]; const nx=items[items.findIndex(x=>x.dataset.id===id)+1];
     if(nx){ const o=nx.querySelector('input[data-f="open"]'); if(o && o.value==='') o.focus({preventScroll:false}); }
